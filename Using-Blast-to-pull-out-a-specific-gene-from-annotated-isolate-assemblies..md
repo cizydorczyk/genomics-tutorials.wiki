@@ -70,12 +70,38 @@ Since both our query sequence and database consist of nucleotide sequences (as o
 
 ### To search a query sequence against a single isolate's database:
 ```
-blastn -db isolate_1 -query target-gene.fasta -out isolate_1_output.txt -outfmt 6 -num_threads 6
+blastn -db isolate_1 -query target-gene.fasta -out isolate_1_output.txt -outfmt 7 -num_threads 6
 ```
 
 Here, we are using `blastn` to perform our blast search. The `-db isolate_1` option specifies the database we are searching against -- isolate_1's database in this case. **NOTE that if you are running Blast from a different folder than where the database exists, you must specify the path to the database here.**
 
-The `-query target-gene.fasta` option specifies our target gene we are using to search our database. The `-out isolate_1_output.txt` option specifies the output file for our Blast search. `-outfmt 6` specifies the output format for our Blast search. In this case, we are asking for a standard tab-delimited output format (`6`). There are many different formats that are customizable; you can read about output formats here: [Blast output formats - Blast Manual](https://www.ncbi.nlm.nih.gov/books/NBK279684/table/appendices.T.options_common_to_all_blast/).
+The `-query target-gene.fasta` option specifies our target gene we are using to search our database. The `-out isolate_1_output.txt` option specifies the output file for our Blast search. `-outfmt 7` specifies the output format for our Blast search. In this case, we are asking for a standard tab-delimited output format with comment (header) lines. There are many different formats that are customizable; you can read about output formats here: [Blast output formats - Blast Manual](https://www.ncbi.nlm.nih.gov/books/NBK279684/table/appendices.T.options_common_to_all_blast/).
 
 Lastly, `-num_threads 6` simply tells `blastn` to use 6 threads for the search. For such a small search, we could get away even without specifying the number of threads (with blastn defaulting to 1).
 
+### To run a search for each isolate in our isolate list:
+```
+for i in $(cat isolate_list.txt); do blastn -db ${i} -query target-gene.fasta -out ${i}_output.txt -outfmt 7 -num_threads 6; done
+```
+
+This will run a search for each isolate in `isolate_list.txt` and create an output file for each isolate named `<isolate_name>_output.txt` (where <isolate_name> is replaced by the actual isolate names in the isolate list).
+
+# Sample output
+An example of the output of a Blast search is shown here:
+```
+# BLASTN 2.11.0+
+# Query: NC_002516.2:1558171-1558890 lasR [organism=Pseudomonas aeruginosa PAO1] [GeneID=881789] [chromosome=]
+# Database: isolate-ffn/A564-P2938-15-10-2020
+# Fields: query acc.ver, subject acc.ver, % identity, alignment length, mismatches, gap opens, q. start, q. end, s. start, s. end, evalue, bit score
+# 1 hits found
+NC_002516.2:1558171-1558890	ILJCGN_03235	99.861	720	1	0	1	720	1	720	0.0	1325
+# BLAST processed 1 queries
+```
+
+In the `Fields` line, we can see the second item is the `subject` -- this is our Blast hit in the isolate genome.
+
+In this case, since we used Bakta for annotation, this ID is the ID of the gene in the Bakta annotation `.ffn` file (as well as all Bakta files for this isolate!).
+
+If there were multiple hits, there would be multiple such sections in the Blast output file.
+
+Now we know which gene (`ILJCGN_03235`) in our isolate matches our target-gene.fasta sequence!
