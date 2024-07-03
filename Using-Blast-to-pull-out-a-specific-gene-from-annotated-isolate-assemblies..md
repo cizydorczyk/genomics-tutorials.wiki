@@ -105,3 +105,8 @@ In this case, since we used Bakta for annotation, this ID is the ID of the gene 
 If there were multiple hits, there would be multiple such sections in the Blast output file.
 
 Now we know which gene (`ILJCGN_03235`) in our isolate matches our target-gene.fasta sequence!
+
+# What if I don't find my gene? Does this mean it is missing from my isolate/sample?
+It might, but not necessarily. Since genome assembly and annotation are prone to introducing computational errors, it is possible the gene was a) not annotated, or b) not assembled, despite truly existing in the isolate.
+
+Without getting into details, subsequent steps could involve blasting against an isolate's assembly (rather than annotated genes) and using read mapping against a target sequence/target sequence database (e.g., using BWA or KMA) to try and detect the gene in raw/trimmed reads, thereby avoiding the pitfalls of assembling/annotating draft genomes.
